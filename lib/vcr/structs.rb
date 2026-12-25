@@ -409,7 +409,7 @@ module VCR
           writer.close
           body_str
         when 'deflate'
-          Zlib::Deflate.inflate(body)
+          Zlib::Deflate.deflate(body)
         when 'identity', NilClass
           nil
         else
