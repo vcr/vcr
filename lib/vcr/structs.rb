@@ -558,9 +558,11 @@ module VCR
       # contain the text: cassette strings may be frozen (or chilled literals on
       # Ruby 3.4+), and copying every string of every interaction for each filter
       # dominates cassette loading for suites declaring many filters.
+      # The block form avoids String#gsub interpreting backreference sequences
+      # (such as \&, \', \`, \+, \0..\9, or \\) in replacement_text.
       def filter_object!(object, text, replacement_text)
         if object.respond_to?(:gsub)
-          object = object.gsub(text, replacement_text) if object.include?(text)
+          object = object.gsub(text) { replacement_text } if object.include?(text)
         elsif ::Hash === object
           filter_hash!(object, text, replacement_text)
         elsif object.respond_to?(:each_pair) && object.respond_to?(:[]=)

@@ -467,6 +467,33 @@ module VCR
 
         expect(response.body).to be(body)
       end
+
+      it 'treats backslash sequences in replacement_text literally' do
+        replacement = %q(a\&b\'c\`d\+e\0f\1g\\\\h)
+        request.body = 'prefix <SECRET> suffix'
+        response.body = '{"secret":"<SECRET>","ok":true}'
+        request.headers['X-<SECRET>'] = ['Bearer <SECRET>']
+
+        subject.filter!('<SECRET>', replacement)
+
+        expect(request.body).to eq("prefix #{replacement} suffix")
+        expect(response.body).to eq(%Q({"secret":"#{replacement}","ok":true}))
+        expect(request.headers["X-#{replacement}"]).to eq(["Bearer #{replacement}"])
+      end
+
+      it 'round-trips sensitive values containing backslash sequences' do
+        secret = %q(p@ss\&w\'ord\\\\1)
+        request.headers['X-Api-Key'] = [secret]
+        response.body = %Q({"token":"#{secret}","ok":true})
+
+        subject.filter!(secret, '<API_KEY>')
+        expect(request.headers['X-Api-Key']).to eq(['<API_KEY>'])
+        expect(response.body).to eq('{"token":"<API_KEY>","ok":true}')
+
+        subject.filter!('<API_KEY>', secret)
+        expect(request.headers['X-Api-Key']).to eq([secret])
+        expect(response.body).to eq(%Q({"token":"#{secret}","ok":true}))
+      end
     end
   end
 
