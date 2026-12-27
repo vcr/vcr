@@ -182,6 +182,22 @@ module VCR
           expect(matches).to be true
         end
 
+        it 'handles empty params' do
+          matches = subject[subject.send(meth, :foo)].matches?(
+            request_with(uri: 'http://example.com/search?&foo=1&&bar=2'),
+            request_with(uri: 'http://example.com/search?&foo=2&&bar=2')
+          )
+          expect(matches).to be true
+        end
+
+        it 'compares the whole value of params that contain an equals sign' do
+          matches = subject[subject.send(meth, :foo)].matches?(
+            request_with(uri: 'http://example.com/search?foo=1&bar=a=b'),
+            request_with(uri: 'http://example.com/search?foo=1&bar=a=c')
+          )
+          expect(matches).to be false
+        end
+
         it 'can ignore multiple named parameters' do
           matches = subject[subject.send(meth, :foo, :bar)].matches?(
             request_with(uri: 'http://example.com/search?foo=123&bar=r&baz=9'),
