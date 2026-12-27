@@ -767,5 +767,17 @@ module VCR
         end
       end
     end
+
+    describe '#recompress' do
+      %w[ gzip deflate ].each do |encoding|
+        it "restores a decompressed #{encoding} response" do
+          resp = described_class.new(VCR::ResponseStatus.new, { 'content-length' => '5' }, 'Hello', nil, 'vcr_decompressed' => encoding)
+          resp.recompress
+
+          expect(resp.headers).to eq('content-length' => [resp.body.bytesize.to_s], 'Content-Encoding' => encoding)
+          expect { |b| described_class.decompress(resp.body, encoding, &b) }.to yield_with_args('Hello')
+        end
+      end
+    end
   end
 end
