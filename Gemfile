@@ -10,8 +10,13 @@ gem "base64"
 gem "bigdecimal"
 gem "codeclimate-test-reporter", "~> 0.4"
 gem "cucumber", "~> 9.0"
-gem "curb", "~> 1.0.1"
+gem "curb", "~> 1.0", ">= 1.0.1"
 gem "em-http-request"
+# eventmachine 1.2.7 (latest release) does not build on Ruby 4.1, which removed
+# the untyped Data_*_Struct C API. Its master branch has the TypedData fix.
+if RUBY_VERSION >= "4.1"
+  gem "eventmachine", github: "eventmachine/eventmachine", ref: "e4f55083c576148e97c50cfdb6714b32eff224f6"
+end
 gem "excon", ">= 0.62.0", "< 1.0.0"
 
 if ENV['FARADAY_VERSION'] == "1.0"
@@ -28,7 +33,13 @@ gem "httpclient"
 gem "json"
 gem "mime-types"
 gem "mutex_m"
-gem "patron", "0.6.3"
+# Ruby 4.1 removed the untyped Data_*_Struct C API; patron 1.x uses TypedData
+# but needs Ruby >= 3.3.
+if RUBY_VERSION >= "3.3"
+  gem "patron", "~> 1.0"
+else
+  gem "patron", "0.6.3"
+end
 gem "pry-doc", "~> 0.6"
 gem "pry", "~> 0.9"
 

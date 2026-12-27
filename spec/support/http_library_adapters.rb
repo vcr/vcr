@@ -43,7 +43,11 @@ HTTP_LIBRARY_ADAPTERS['patron'] = Module.new do
   end
 
   def make_http_request(method, url, body = nil, headers = {})
-    Patron::Session.new.request(method, url, headers, data: body || '')
+    session = Patron::Session.new
+    # Patron 1.x adds a default User-Agent header (0.x did not); drop it so
+    # requests match cassettes and stubs that only list the given headers.
+    session.headers.delete('User-Agent')
+    session.request(method, url, headers, data: body || '')
   end
 
   def normalize_request_headers(headers)
