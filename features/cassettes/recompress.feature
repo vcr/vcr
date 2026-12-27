@@ -55,7 +55,10 @@ Feature: Recompress response
     When I append to file "recompress.rb":
       """ruby
       VCR.use_cassette(:recompress, recompress_response: true) do
-        response = Net::HTTP.get_response('localhost', '/', $server.port)
+        # Net::HTTP decompresses the response unless Accept-Encoding is set explicitly
+        response = Net::HTTP.start('localhost', $server.port) do |http|
+          http.get('/', 'accept-encoding' => 'gzip')
+        end
         puts "Content-Encoding: #{response['Content-Encoding'] || 'none'}"
       end
       """
@@ -66,7 +69,11 @@ Feature: Recompress response
     When I append to file "recompress.rb":
       """ruby
       VCR.use_cassette(:recompress, recompress_response: true) do
-        VCR::Response.decompress(Net::HTTP.get_response('localhost', '/', $server.port).body, 'gzip') do |body|
+        # Net::HTTP decompresses the response unless Accept-Encoding is set explicitly
+        response = Net::HTTP.start('localhost', $server.port) do |http|
+          http.get('/', 'accept-encoding' => 'gzip')
+        end
+        VCR::Response.decompress(response.body, 'gzip') do |body|
           puts body
         end
       end
