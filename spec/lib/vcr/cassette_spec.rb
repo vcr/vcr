@@ -706,5 +706,20 @@ RSpec.describe VCR::Cassette do
         end
       end
     end
+
+    it 'keeps played back interactions when drop_unused_requests is set' do
+      cassette = VCR::Cassette.new('example', record: :new_episodes, match_requests_on: [:uri], drop_unused_requests: true)
+      played = http_interaction { |i| i.request.uri = 'http://played.com/' }
+      unused = http_interaction { |i| i.request.uri = 'http://unused.com/' }
+      recorded = http_interaction { |i| i.request.uri = 'http://recorded.com/' }
+      allow(cassette).to receive(:previously_recorded_interactions).and_return([played, unused])
+
+      cassette.http_interactions.response_for(played.request)
+      cassette.record_http_interaction(recorded)
+      cassette.eject
+
+      saved_uris = YAML.load_file(cassette.file)['http_interactions'].map { |h| h['request']['uri'] }
+      expect(saved_uris).to eq(['http://played.com/', 'http://recorded.com/'])
+    end
   end
 end
