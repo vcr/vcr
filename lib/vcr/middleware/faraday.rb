@@ -105,7 +105,7 @@ module VCR
           @vcr_response = stubbed_response
 
           faraday_response = ::Faraday::Response.new
-          env.request.on_data.call(stubbed_response.body, stubbed_response.body.length) if env.request.stream_response?
+          play_back_stream if env.request.stream_response?
           faraday_response.finish(env)
           env[:response] = faraday_response
         end
@@ -129,11 +129,19 @@ module VCR
         def collect_chunks
           caller_on_data = env.request.on_data
           chunks = ''
-          env.request.on_data = Proc.new do |chunk, overall_received_bytes|
+          env.request.on_data = Proc.new do |chunk, *args|
             chunks += chunk
             env.request.instance_variable_set(:@chunked_body, chunks)
-            caller_on_data.call(chunk, overall_received_bytes)
+            caller_on_data.call(chunk, *args)
           end
+        end
+
+        # Calls on_data with the arguments the running Faraday version passes:
+        # versions that have Env#stream_response also pass the env.
+        def play_back_stream
+          args = [stubbed_response.body, stubbed_response.body.bytesize]
+          args << env if env.respond_to?(:stream_response)
+          env.request.on_data.call(*args)
         end
 
         def restore_body_from_chunks(request)
