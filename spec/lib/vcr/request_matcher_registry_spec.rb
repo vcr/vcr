@@ -206,6 +206,30 @@ module VCR
           expect(matches).to be false
         end
 
+        it 'does not match when a kept parameter value differs after a second =' do
+          matches = subject[subject.send(meth, :ts)].matches?(
+            request_with(uri: 'http://example.com/search?token=abc==&ts=1'),
+            request_with(uri: 'http://example.com/search?token=abc=xyz&ts=2')
+          )
+          expect(matches).to be false
+        end
+
+        it 'does not match a valueless parameter against an empty-valued one' do
+          matches = subject[subject.send(meth, :ts)].matches?(
+            request_with(uri: 'http://example.com/search?flag&ts=1'),
+            request_with(uri: 'http://example.com/search?flag=&ts=2')
+          )
+          expect(matches).to be false
+        end
+
+        it 'does not match an array parameter against a scalar one' do
+          matches = subject[subject.send(meth, :ts)].matches?(
+            request_with(uri: 'http://example.com/search?tag[]=a&ts=1'),
+            request_with(uri: 'http://example.com/search?tag=a&ts=2')
+          )
+          expect(matches).to be false
+        end
+
         it 'matches a second request when all parameters are filtered' do
           matches = subject[subject.send(meth, :q, :oq)].matches?(
             request_with(uri: 'http://example.com/search'),
