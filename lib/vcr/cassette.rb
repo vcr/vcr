@@ -294,10 +294,18 @@ module VCR
       end
 
       if should_remove_unused_interactions?
-        new_recorded_interactions
+        played_back_interactions(old_interactions) + new_recorded_interactions
       else
         up_to_date_interactions(old_interactions) + new_recorded_interactions
       end
+    end
+
+    def played_back_interactions(interactions)
+      # With record: :all nothing is played back.
+      return [] unless should_stub_requests?
+
+      unused = http_interactions.interactions
+      interactions.reject { |i| unused.any? { |u| u.equal?(i) } }
     end
 
     def up_to_date_interactions(interactions)

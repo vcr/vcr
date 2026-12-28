@@ -3,6 +3,7 @@ Changelog
 
 ## Unreleased
 
+- [fix] `drop_unused_requests` no longer removes interactions that were played back when new ones are recorded
 - [fix] `uri_without_params` ignores percent-encoded query params given by their decoded name, e.g. `uri_without_params('date[gte]')` now ignores `date%5Bgte%5D` (#633)
 - [fix] Leave the Content-Length header of HEAD and 304 responses untouched when `update_content_length_header` is enabled (#779)
 - [fix] Fix `NoMethodError` when `recompress_response` is used with a "deflate" response (#1094)
