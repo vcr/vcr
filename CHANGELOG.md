@@ -3,7 +3,7 @@ Changelog
 
 ## Unreleased
 
-- [fix] `uri_without_params` no longer truncates kept parameter values at a second `=`, so requests differing only after it (e.g. in a base64 token) no longer match
+- [fix] `uri_without_params` no longer truncates kept parameter values at a second `=`, so requests differing only after it (e.g. in a base64 token) no longer match (#1101)
 - [fix] `uri_without_params` ignores percent-encoded query params given by their decoded name, e.g. `uri_without_params('date[gte]')` now ignores `date%5Bgte%5D` (#633)
 - [fix] Leave the Content-Length header of HEAD and 304 responses untouched when `update_content_length_header` is enabled (#779)
 - [fix] Fix `NoMethodError` when `recompress_response` is used with a "deflate" response (#1094)
