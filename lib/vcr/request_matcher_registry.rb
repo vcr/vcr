@@ -22,16 +22,13 @@ module VCR
         request.parsed_uri.tap do |uri|
           return uri unless uri.query # ignore uris without params, e.g. "http://example.com/"
 
-          uri.query = uri.query.split('&').tap { |params|
-            params.map! do |p|
-              key, value = p.split('=')
-              key.gsub!(/\[\]\z/, '') # handle params like tag[]=
-              [key, value]
-            end
-
-            params.reject! { |p| ignored_param?(p.first) }
-            params.map!    { |p| p.join('=') }
-          }.join('&')
+          # Keep the surviving params exactly as written: rebuilding them
+          # from key/value pairs truncates values containing '=' (such as
+          # base64 tokens) and conflates `flag` with `flag=` or `tag[]=a`
+          # with `tag=a`.
+          params = uri.query.split('&')
+          params.reject! { |p| ignored_param?(p.split('=', 2).first) }
+          uri.query = params.join('&')
 
           uri.query = nil if uri.query.empty?
         end
