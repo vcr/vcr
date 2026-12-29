@@ -24,13 +24,12 @@ module VCR
 
           uri.query = uri.query.split('&').tap { |params|
             params.map! do |p|
-              key, value = p.split('=')
-              key.gsub!(/\[\]\z/, '') # handle params like tag[]=
-              [key, value]
+              key, value = p.split('=', 2) # key is nil for an empty param, e.g. "a=1&&b=2"
+              [key.to_s.sub(/\[\]\z/, ''), value] # handle params like tag[]=
             end
 
             params.reject! { |p| ignored_param?(p.first) }
-            params.map!    { |p| p.join('=') }
+            params.map!    { |p| p.compact.join('=') }
           }.join('&')
 
           uri.query = nil if uri.query.empty?
