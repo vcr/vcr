@@ -56,13 +56,25 @@ RSpec.describe "Faraday hook" do
       end
     end
 
-    it { expect { |b| make_request(&b) }.to yield_with_args('Localhost response', 18) }
+    # Faraday versions that have Env#stream_response also pass the env
+    let(:env_args) do
+      Faraday::Env.method_defined?(:stream_response) ? [an_instance_of(Faraday::Env)] : []
+    end
+
+    it { expect { |b| make_request(&b) }.to yield_with_args('Localhost response', 18, *env_args) }
     it { expect(make_request {|_,_|}.body).to eq 'Localhost response' }
 
     context 'after recording' do
       before { make_request {|_, _|} }
 
-      it { expect { |b| make_request(&b) }.to yield_with_args('Localhost response', 18) }
+      it { expect { |b| make_request(&b) }.to yield_with_args('Localhost response', 18, *env_args) }
+
+      it 'reports the number of bytes received, not characters' do
+        VCR.configuration.before_playback { |i| i.response.body = "h\u00e9llo" }
+
+        expect { |b| make_request(&b) }.to yield_with_args("h\u00e9llo", 6, *env_args)
+      end
+
       it { expect(make_request {|_,_|}.body).to eq 'Localhost response' }
     end
   end
