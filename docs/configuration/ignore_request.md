@@ -1,23 +1,19 @@
 # Ignore Request
 
-By default, VCR hooks into every request, either allowing it and recording
-  it, or playing back a recorded response, or raising an error to force you
-  to deal with the new request.  In some situations, you may prefer to have
-  VCR ignore some requests.
+The list of ignored hosts is empty by default. This means VCR handles
+  intercepted requests to localhost just like requests to any other host.
+  You can change which requests VCR ignores with these options:
 
-  VCR provides 3 configuration options to accomplish this:
-
-    * `ignore_request { |req| ... }` will ignore any request for which the
-      given block returns true.
-    * `ignore_hosts 'foo.com', 'bar.com'` allows you to specify particular
-      hosts to ignore.
-    * `ignore_localhost = true` is equivalent to `ignore_hosts 'localhost',
-      '127.0.0.1', '0.0.0.0'`. It is particularly useful for when you use
-      VCR with a javascript-enabled capybara driver, since capybara boots
-      your rack app and makes localhost requests to it to check that it has
-      booted.
-    * `unignore_hosts 'foo.com', 'bar.com'` makes VCR stop ignoring particular
-      hosts.
+  * `ignore_request { |req| ... }` will ignore any request for which the
+    given block returns true.
+  * `ignore_hosts 'foo.com', 'bar.com'` allows you to specify particular
+    hosts to ignore.
+  * `ignore_localhost = true` is equivalent to `ignore_hosts 'localhost',
+    '127.0.0.1', '0.0.0.0', 'host.docker.internal'`. This is useful with
+    a JavaScript-enabled Capybara driver, since Capybara makes localhost
+    requests to check that your Rack app has started.
+  * `unignore_hosts 'foo.com', 'bar.com'` makes VCR stop ignoring particular
+    hosts.
 
   Ignored requests are not recorded and are always allowed, regardless of
   the record mode, and even outside of a `VCR.use_cassette` block.

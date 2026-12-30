@@ -1,10 +1,11 @@
 # query_parser
 
-By default, VCR will parse query strings using `CGI.parse` from the Ruby
-  standard library. This may not be the most optimal or performant library
-  available.  You can set the `query_parser` configuration option to use a
-  different parser (such as `Rack::Utils.method(:parse_query)`) to decode,
-  normalize, and/or provide a comparison object for query strings.
+By default, the `:query` matcher uses `URI.decode_www_form` and groups
+  the decoded values for each key into an array. For example, `a=1&a=2`
+  becomes `{"a" => ["1", "2"]}`.
+
+  Set `query_parser` to use a different parser, such as
+  `Rack::Utils.method(:parse_query)`.
 
   The configured query parser needs to expose a `.call` method that returns an
   object which is comparable. This instance needs to implement the following
@@ -70,7 +71,7 @@ _Then_ it should fail with an error like:
 "alpha=1&bravo=2"
 ```
 
-## the `query_parser` defaults to the standard library's `CGI.parse`
+## the `:query` matcher uses the default `query_parser`
 
 _Given_ a file named "query_parser_default.rb" with:
 

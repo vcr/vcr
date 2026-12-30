@@ -1,9 +1,9 @@
 # Allow HTTP connections when no cassette
 
-Usually, HTTP requests made when no cassette is inserted will [result in an
-  error](../cassettes/error-for-http-request-made-when-no-cassette-is-in-use).
-  You can set the `allow_http_connections_when_no_cassette` configuration option
-  to true to allow requests, if you do not want to use VCR for everything.
+`allow_http_connections_when_no_cassette` defaults to `false`. When no
+  cassette is inserted, VCR [raises an error](/cassettes/no_cassette.md)
+  for an unhandled HTTP request. Set this option to `true` to let these
+  requests reach the server.
 
 ## Background
 
