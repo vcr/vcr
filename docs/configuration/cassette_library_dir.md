@@ -1,7 +1,8 @@
 # cassette_library_dir
 
-The `cassette_library_dir` configuration option sets a directory
-  where VCR saves each cassette.
+`cassette_library_dir` defaults to `nil`. Set it before reading or writing
+  cassettes with the default `:file_system` persister. VCR creates the
+  directory if needed and resolves relative paths when you set the option.
 
   Note: When using Rails, avoid using the `test/fixtures` directory 
   to store the cassettes. Rails treats any YAML file in the fixtures 

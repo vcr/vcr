@@ -1,21 +1,23 @@
 Feature: hook_into
 
-  The `hook_into` configuration option determines how VCR hooks into the
-  HTTP requests to record and replay them.  There are currently 4 valid
-  options which support many different HTTP libraries:
+  VCR does not load any HTTP library hooks by default. Without a hook
+  or VCR middleware, VCR does not intercept, record or replay requests,
+  even inside `VCR.use_cassette`.
 
-    - :webmock can be used to hook into requests from:
-      - Net::HTTP
-      - HTTPClient
-      - Patron
-      - Curb (Curl::Easy, but not Curl::Multi)
-      - EM HTTP Request
-      - Typhoeus (Typhoeus::Hydra, but not Typhoeus::Easy or Typhoeus::Multi)
-      - Excon
-    - :typhoeus can be used to hook into itself (as long as you use Typhoeus::Hydra,
-      but not Typhoeus::Easy or Typhoeus::Multi).
-    - :excon can be used to hook into itself.
-    - :faraday can be used to hook into itself.
+  Use `hook_into` to select one or more of these integrations:
+
+  - :webmock can be used to hook into requests from:
+    - Net::HTTP
+    - HTTPClient
+    - Patron
+    - Curb (Curl::Easy, but not Curl::Multi)
+    - EM HTTP Request
+    - Typhoeus (Typhoeus::Hydra, but not Typhoeus::Easy or Typhoeus::Multi)
+    - Excon
+  - :typhoeus can be used to hook into itself (as long as you use Typhoeus::Hydra,
+    but not Typhoeus::Easy or Typhoeus::Multi).
+  - :excon can be used to hook into itself.
+  - :faraday can be used to hook into itself.
 
   There are some addiitonal trade offs to consider when deciding which
   option to use:

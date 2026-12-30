@@ -1,7 +1,7 @@
 Feature: Debug Logging
 
-  Use the `debug_logger` option to set an IO-like object that VCR will log
-  debug output to. This is a useful way to troubleshoot what VCR is doing.
+  Debug logging is off by default (`debug_logger` is `nil`). To see what
+  VCR is doing, set `debug_logger` to an IO-like object such as `$stdout`.
 
   The debug logger must respond to `#puts`.
 

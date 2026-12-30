@@ -1,13 +1,23 @@
 Feature: default_cassette_options
 
-  The `default_cassette_options` configuration option takes a hash
-  that provides defaults for each cassette you use.  Any cassette
-  can override the defaults as well as set additional options.
+  The initial value of `default_cassette_options` is the following hash.
 
-  The `:match_requests_on` option defaults to `[:method, :uri]` when
-  it has not been set.
+  ```ruby
+  {
+    record: :once,
+    record_on_error: true,
+    match_requests_on: [:method, :uri],
+    allow_unused_http_interactions: true,
+    drop_unused_requests: false,
+    serialize_with: :yaml,
+    persist_with: :file_system,
+    persister_options: {}
+  }
+  ```
 
-  The `:record` option defaults to `:once` when it has not been set.
+  Assigning a hash to `default_cassette_options` updates only the keys
+  you supply. Options passed to an individual cassette take precedence
+  for that cassette.
 
   Background:
     Given a file named "vcr_setup.rb" with:
