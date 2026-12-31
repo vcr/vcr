@@ -156,7 +156,7 @@ module VCR
 
         lines = current_cassettes.inject(lines) do |memo, cassette|
           memo.concat([
-             "  - #{cassette.file}",
+             "  - #{cassette.location}",
              "    - record: #{cassette.record_mode.inspect}",
              "    - match_requests_on: #{cassette.match_requests_on.inspect}"
           ])
@@ -301,7 +301,7 @@ module VCR
       end
 
       def none_suggestion
-        if current_cassettes.any? {|c| !File.exist?(c.file) }
+        if current_cassettes.any? {|c| !c.persisted? }
           [:none_without_file]
         else
           [:deal_with_none]

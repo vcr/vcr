@@ -214,6 +214,13 @@ RSpec.describe VCR::Cassette do
         VCR::Cassette.new('1_x_cassette').http_interactions
       }.to raise_error(VCR::Errors::InvalidCassetteFormatError)
     end
+
+    it 'raises the same error when the persister does not support resolving file paths' do
+      VCR.cassette_persisters[:foo] = { 'abc.yml' => YAML.dump([]) }
+      expect {
+        VCR::Cassette.new('abc', persist_with: :foo).http_interactions
+      }.to raise_error(VCR::Errors::InvalidCassetteFormatError, /\Aabc\.yml does not appear/)
+    end
   end
 
   describe '.new' do
