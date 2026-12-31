@@ -135,6 +135,31 @@ module VCR
           end
         end
 
+        context 'when the persister only implements [] and []=' do
+          let(:storage) { {} }
+
+          before { VCR.cassette_persisters[:custom] = storage }
+
+          it 'identifies the cassette by its storage key' do
+            VCR.use_cassette('example', persist_with: :custom) do
+              expect(message).to match(/VCR is currently using the following cassette:.+- example\.yml$/m)
+            end
+          end
+
+          it 'mentions that the cassette was not found when using :none and nothing is stored' do
+            VCR.use_cassette('example', persist_with: :custom, record: :none) do
+              expect(message).to include('One or more cassette names registered was not found.')
+            end
+          end
+
+          it 'mentions that the record mode can be changed when using :none and the cassette is stored' do
+            storage['example.yml'] = YAML.dump('http_interactions' => [])
+            VCR.use_cassette('example', persist_with: :custom, record: :none) do
+              expect(message).to include('can temporarily change the record mode to :once')
+            end
+          end
+        end
+
         it 'does not mention the :once or :none record modes if using the :new_episodes record mode' do
           VCR.use_cassette('example', record: :new_episodes) do
             expect(message).not_to include(':once', ':none')

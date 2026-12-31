@@ -136,6 +136,17 @@ module VCR
       @persister.absolute_path_to_file(storage_key)
     end
 
+    # The file, or the storage key when the persister cannot resolve file paths.
+    # @private
+    def location
+      @persister.respond_to?(:absolute_path_to_file) ? file : storage_key
+    end
+
+    # @private
+    def persisted?
+      !@persister[storage_key].nil?
+    end
+
     # @return [Boolean] Whether or not the cassette is recording.
     def recording?
       case record_mode
@@ -341,7 +352,7 @@ module VCR
       @deserialized_hash ||= @serializer.deserialize(raw_cassette_bytes).tap do |hash|
         unless hash.is_a?(Hash) && hash['http_interactions'].is_a?(Array)
           raise Errors::InvalidCassetteFormatError.new \
-            "#{file} does not appear to be a valid VCR 2.0 cassette. " +
+            "#{location} does not appear to be a valid VCR 2.0 cassette. " +
             "VCR 1.x cassettes are not valid with VCR 2.0. When upgrading from " +
             "VCR 1.x, it is recommended that you delete all your existing cassettes and " +
             "re-record them, or use the provided vcr:migrate_cassettes rake task to migrate " +
