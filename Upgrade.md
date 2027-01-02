@@ -149,7 +149,7 @@ end
 ## Ignore a Request Based on Anything
 
 You can now define what requests get ignored using a block. This
-gives you the flexibility to ignore a requets based on anything.
+gives you the flexibility to ignore a request based on anything.
 
 ``` ruby
 VCR.configure do |c|

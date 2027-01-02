@@ -395,7 +395,7 @@ module VCR
       unless VCR.fibers_available?
         raise Errors::NotSupportedError.new \
           "VCR::Configuration#around_http_request requires fibers, " +
-          "which are not available on your ruby intepreter."
+          "which are not available on your ruby interpreter."
       end
 
       fibers = {}
