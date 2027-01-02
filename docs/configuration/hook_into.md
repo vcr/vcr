@@ -17,7 +17,7 @@ The `hook_into` configuration option determines how VCR hooks into the
     - :excon can be used to hook into itself.
     - :faraday can be used to hook into itself.
 
-  There are some addiitonal trade offs to consider when deciding which
+  There are some additional trade offs to consider when deciding which
   option to use:
 
     - WebMock uses extensive monkey patching to hook into supported HTTP

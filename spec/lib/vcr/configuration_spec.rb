@@ -45,7 +45,7 @@ RSpec.describe VCR::Configuration do
       expect(subject.default_cassette_options).to include(record: :once)
     end
 
-    it "allows defaults to be overriden" do
+    it "allows defaults to be overridden" do
       subject.default_cassette_options = { record: :all }
       expect(subject.default_cassette_options).to include(record: :all)
     end
